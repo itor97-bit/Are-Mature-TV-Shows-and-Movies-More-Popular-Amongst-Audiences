@@ -1,0 +1,359 @@
+---
+title: "Are Mature TV Shows and Movies More Popular Amongst Audiences"
+author: "Ivan Torres, Nikola Plavsic, Scarlett Nyguyen"
+
+format:
+  dashboard:
+    theme: cyborg
+    embed-resources: true
+    
+editor: visual
+---
+
+```{r}
+#| echo: false
+#| results: hide
+library(stringr)
+library(plotly)
+library(ggplot2)
+library(tidyverse)
+library(scales)
+netflix_titles_df <- read_csv("netflix_titles.csv")
+raw_titles_df <- read_csv("raw_titles.csv")
+```
+
+# Home
+
+## Row
+
+Project overview: Our topic of interest with these data-sets was to compare the maturity levels and audience rating scores across different movies and TV shows. We wanted to establish a connection between the two categories and analyze potential patterns to answer our original question, "Does the maturity level of a form of media influence its popularity within audiences?"
+
+### Netflix Visual
+
+![](NetflixIcon2016.webp){width="75%"}
+
+Netflix Logo
+
+### Big Picture Questions
+
+**Big Picture Questions:**
+
+1.  **Do mature-rated titles receive more IMDb votes?**
+
+2.  **Which genres on Netflix attract the most audience attention?**
+
+3.  **Do audiences rate mature TV shows differently than mature movies?**
+
+## Row
+
+### Why this matters {width="50%"}
+
+**What is the significance of this project?**
+
+Streaming services such as Netflix offer thousands of different titles that the population tunes in to watch on the daily. By understanding the relationship between the maturity ratings of the titles and the audience scores, we are able to gauge the interest levels that audiences have towards certain types of content. This can either prove or disprove the theory that mature rated TV Shows or Movies may garner a more favorable rating on IMDb from audiences due to the nature of the content.
+
+On a larger scale, it is essential for streaming companies to understand the changing trends in their viewership. Certain audiences may gravitate towards streaming services with the hopes of finding content that fits ongoing trends that appeal to more mature audiences. By using that information, large companies such as Netflix can accommodate to their users and introduce new titles that they believe will retain the interest of their current subscribers.
+
+### Ethical Considerations {width="50%"}
+
+**Ethical Considerations:**
+
+With the use of these data sets, we are respecting user privacy by not displaying individual ratings from users. All ratings shown from the website "IMDB" are publicly posted and do not include usernames or other identifiers. With that being said, the use of the data to create larger graphs that show trends in ratings and maturity levels does not interfere with the safety or security of the users. This data has been gathered from public domains, not private user information and does not include details that may compromise the security of users.
+
+Possible biases that may arise from the creation of this project may present as our conclusion being the "truth". While we aim to detect trends in data that may predict the general consensus of the preference of Netflix users, it is not within our rights to say for certain whether we are factually correct or not. Other factors may affect the outcome of the data-sets such as privately sourced Netflix algorithms or a users "free will to choose" that has no ties to patterns that may emerge from our data. Therefore, we acknowledge that the conclusion to this project may not be the most scientific answer to our question due to technologies and factors we have no control over.
+
+# Data Context
+
+## Row
+
+### Data-set 1 Description
+
+**Data-set #1**
+
+Our first data-set is called "Netflix Movies & TV Shows". It was created by 'Shivam Bansal' and uploaded to Kaggle.com on September 26th, 2021. While the documentation does not provide a method of collection for this data, this specific data set has been widely used within the Kaggle community and has been noted for its reliability. Further analysis of this data set shows that it has been used for learning & research purposes, with it being highly rated for its documentation and cleanliness of the data. The data in this data-set represents all existing Movies and TV shows available on Netflix as of September 2021. It also shows Maturity ratings on all media available and the ratings by the audience. Our main focus is to join the Titles and Audience Ratings between the two data-sets and compare them to see if there is a trend between the two. Considering these are two different data-sets with different authors, we needed to clean the data of the second data-set before we mutated them together to ensure accuracy in our counts.
+
+The main components from this data-set we used were the titles, maturity ratings, and genres.
+
+**The data-set can be obtained through this following link:** (https://www.kaggle.com/datasets/shivamb/netflix-shows) \### Data-set 2 Description
+
+**Data-set #2**
+
+Our second data-set is called "Netflix Movies and Tv Shows". It was created by 'Arpita Deb' and uploaded to GitHub.com on August 22nd, 2024. The documentation on this data-set is excellently provided by Arpita and shows the method of collection as well as the purpose behind this data-set. Arpita used Postgresql to clean and organize the raw data gathered from Netflix streaming data. Additionally, Arpita used Datawrapper and Tableau to interactive visualiziations of the data. The full process of gathering, arranging, and presenting the data are fully documented on Arpita's GitHub webpage. The data represents a gathering of Netflix's Movie and TV show database, complete with IMDB ratings for each entry. To ensure accuracy with our first data set, we wanted to join both data-sets together and have the Titles align with each other. Additionally, we took note that our first data-set did not include audience ratings while this second data-set does. This extra bit of data is pivotal to the goal of our project. We needed to clean the data and make new columns so that the join between both data-sets has no issues, but otherwise the data was very clean without needing much filtering or removal of missing values.
+
+The main components we used from this data-set were the IMDb scores, IMDb votes, age certification, genre, and content type.
+
+**The data-set can be obtained through the following link:** (https://github.com/Arpita-deb/netflix-movies-and-tv-shows)
+
+## Row
+
+## Data Cleaning & Joining
+
+**Data Cleaning:** Before we were able to make graphs derived from the two data-sets, we first had to clean the data and join it. We used inner join for both data-sets and combined the IMDb data-set to the Netflix data-set. The purpose of this was to keep all original titles that are on Netflix without having overlap from additional/extra titles that are on IMDb. This way we can ensure that the genres, audience scores, and all other variables match up only with the existing titles in the Netflix data-set.
+
+Here is a showcase of the code:
+
+```{r}
+joined_by_title <- inner_join(
+  netflix_titles_df,
+  raw_titles_df,
+  by = "title"
+)
+```
+
+joined_by_title \<- inner_join( netflix_titles_df, raw_titles_df, by = "title" )
+
+## Row
+
+### Code-book Summary
+
+**Codebook**
+
+| Variable          | Description               | Type    |
+|-------------------|---------------------------|---------|
+| imdb_score        | Audience Score            | Integer |
+| imdb_votes        | Number of Ratings         | Integer |
+| age_certification | Maturity Rating           | String  |
+| Type              | Whether TV Show or Movie  | String  |
+| Genres            | Genre of TV Show or Movie | String  |
+
+# IMDb Votes
+
+## Row
+
+### Research Question
+
+**Question:** Do mature-rated titles receive more IMDb votes?
+
+Votes on IMDb are provided by users who have watched a TV Show or Movie and cared to leave feedback on their personal experience with the content. We investigated whether mature rated content on Netflix attracted more engagement than family friendly content.
+
+### Data Preparation
+
+**Data Preparation:** To prepare the data, we grouped the maturity ratings into larger categories: - Family/Kids - Teen - Mature - Not Rated
+
+Because of the many categories in the data, we used "case_when()" to group ratings into Family/Kids, Teen, Mature, and Not Rated. This transformations helps in comparing the categories and makes the data easier to read. An alternative way to do this is by using a chain of if_else() statements instead of case_when(). For titles without "age_certification", we replaced them with "Not Rated" so we could count them as well.
+
+We also used rating_color as a function to make every maturity level separated by color. Additionally, we used summarize to find the median amounts of votes per maturity group in order from smallest to largest. We used a box-plot to have an "easily visible" comparison between the three categories and show the one that had the highest average.
+
+## Row {width="50%"}
+
+### Visualization
+
+```{r}
+# Novelty Tool, case_when(): We had to group the many age-maturity measurements to make data easier to read
+# An alternative way to do this is by using a chain of if_else() statements instead of case_when()
+# For titles without age_certifications we replaced with 'Not rated' so we could count them as well
+
+
+#| echo: false
+#| results: hide
+#| include: false
+analysis_df <- joined_by_title |>
+  mutate(
+    maturity_groups = case_when(
+      age_certification %in% c("TV-MA", "R", "NC-17") ~ "Mature",
+      age_certification %in% c("TV-14", "PG-13") ~ "Teen",
+      age_certification %in% c("TV-PG", "PG", "TV-Y7", "TV-Y7-FV", "TV-Y", "TV-G", "G") ~ "Family/Kids",
+      .default = "Not rated"
+    ),
+    maturity_groups = factor(maturity_groups,
+                             levels = c("Family/Kids", "Teen", "Mature", "Not rated"))
+  ) |>
+  filter(imdb_votes > 0)
+
+# This code is to make every maturity level be separated by color
+rating_color <- c("Family/Kids" = "green", "Teen" = "blue", "Mature" = "red")
+
+# Counts how many of the 100 titles fall into each maturity group
+group_counts <- analysis_df |>
+  count(maturity_groups)
+#_________________________________________________________________________________________________
+# using summarize, we find the median amounts of votes per maturity group in order from largest to smallest (arrange(median_votes))
+
+vote_summary <- analysis_df |>
+  filter(maturity_groups != "Not rated") |>
+  group_by(maturity_groups) |>
+  summarize(titles = n(),
+            median_votes = median(imdb_votes),
+            mean_votes = mean(imdb_votes)) |>
+  arrange(median_votes)
+
+# box plot graph 
+analysis_df |>
+  filter(maturity_groups != "Not rated") |>
+  ggplot(aes(
+    x = maturity_groups,
+    y = imdb_votes,
+    fill = maturity_groups)) + geom_boxplot() + scale_y_log10(labels = scales::comma) + scale_fill_manual(values = rating_color) + labs(
+  title = "IMDb Votes Based on Maturity Grouping (Mature, Teen, Family/Kids",
+  x = "Maturity Grouping",
+  y = "IMDb Votes (on log scale)"
+)
+
+```
+
+### Results and Interpretation
+
+**Results and Interpretation:**
+
+Based off of this graph, we can observe that the box-plot is comparing IMDb votes based on Maturity Grouping. In specific, the categories observed are Family/Kids, Teen, and Mature. The median number of IMDb votes for the Family/Kids category appears to be the lowest while the median number for the Mature category is the highest. This suggests that Mature titles have a higher chance of receiving IMDb votes when compared to "family friendly" titles on Netflix.
+
+## Row
+
+### Key Takeaway
+
+**Key Takeaway**
+
+A media’s maturity level influences the number of ratings it might receive on IMDb. As mentioned in our interpretation, teen and mature titles lead in terms of IMDb votes. This suggests that they have stronger fanbases, and audiences engaging in those medias are more likely to leave a rating. A major factor influencing also could be that audiences that view family/kids medias (most likely children), are not old enough to have IMDb accounts, or are not at an age where they care to leave a rating. In the future, we would like to access data-sets from Netflix's independent rating system that every user has access to. In this way we can exclude bias from our sample as every person is able to leave their own rating on the website itself rather than needing to go on a different website to do so.
+
+# Netflix Genres
+
+## Row
+
+### Research Question
+
+**Question:** Which Genres on Netflix attract the most audience attention?
+
+**Context**: Netflix has a variety of different genres for movies and TV shows. Within our data set, we had the choice between actions, animations, comedy, documentary, drama, and thrillers. Here, we also compared the different amounts of IMDb votes the piece of media has, to see which genre is the most popular.
+
+### Data Preparation
+
+To prepare the data for the graph, we needed to identify titles that belonged to certain categories of genres that Netflix offers. Since the data-set shows the genres in large text field, we opted to use the function "grepl()" to search for keywords in the list that matched what we wanted to group. It was possible to use filter== in this case, but it would have been inefficient in comparison to grepl(). By using grepl(), we were able to keep the titles stored and find the average score of each.
+
+We used bind_rows to bind the rows together, and then produced a bar plot of the average score for each genre. We used a bar plot to showcase this data because it was able to fit every genre along the X axis and could be easily compared to the others in respect to their votes.
+
+## Row {width="50%"}
+
+### Visualization
+
+```{r}
+# Novel Tool: Strings
+# We used the function grepl() to find specific strings within the genres column of the analysis data set (ex. "['drama', 'crime']", we look for the word "drama".)
+# The benefit: because 'genres' holds many different genres, we cannot filter using ==. We have to search the titles to find where they belong.
+
+# For each genre: keep the titles and find the average score
+
+drama <- analysis_df |>
+  filter(grepl("drama", genres)) |>
+  summarize(genre = "Drama", avg_score = mean(imdb_votes), titles = n())
+
+comedy <- analysis_df |>
+  filter(grepl("comedy", genres)) |>
+  summarize(genre = "Comedy", avg_score = mean(imdb_votes), titles = n())
+
+action <- analysis_df |>
+  filter(grepl("action", genres)) |>
+  summarize(genre = "Action", avg_score = mean(imdb_votes), titles = n())
+
+documentary <- analysis_df |>
+  filter(grepl("documentation", genres)) |>
+  summarize(genre = "Documentary", avg_score = mean(imdb_votes), titles = n())
+
+animation <- analysis_df |>
+  filter(grepl("animation", genres)) |>
+  summarize(genre = "Animation", avg_score = mean(imdb_votes), titles = n())
+
+thriller <- analysis_df |>
+  filter(grepl("thriller", genres)) |>
+  summarize(genre = "Thriller", avg_score = mean(imdb_votes), titles = n())
+
+# bind rows all together
+genre_scores <- bind_rows(drama, comedy, action, documentary, animation, thriller)
+
+
+# Bar plot of the average score for each genre
+graph_2 <- ggplot(genre_scores, aes(
+            x = genre, 
+            y = avg_score,
+            fill = genre,
+            text = paste0("Average # IMDb Votes", ": ", round(avg_score)))) +
+            geom_col() +
+            labs(
+              title = "Genre vs. Average IMDb Vote per Genre",
+              x = "Genre",
+              y = "Average # of IMDb Votes"
+            )
+
+ggplotly(graph_2, tooltip = c("text", "fill"))
+```
+
+### Results and Interpretation
+
+**Results and Interpretation**
+
+Based off this bar chart, we can observe that each bar represents the average number of IMDb votes a Netflix TV show or movie has. The different choices; actions, animations, comedy, documentary, drama, and thrillers, all had a different amounts of votes. In specific, thrillers and action take the lead with 30,000+ votes, and documentary falls behind with the lowest amount of votes. This suggests that people prefer to watch higher paced genres, compared to more mellow ones.
+
+## Row
+
+### Key Takeaway
+
+**Key Takeaway:** Genre plays an important role in audience engagement and feedback. From our research, action and thrillers receive the most IMDb ratings, while documentaries receive the least. This is important to our research because maturity levels may also influence the demographics of a movie or show's audience, potentially contributing to differences in audience ratings; which action and thrillers often lead in when conducting a quick google search. The limitations of this result are that we did not take in to account the amount of titles in each genre and consider whether the results may be skewed in favor of certain genres due to a higher number of titles. Our future directions are to compare the amount of titles in each genre and see if there is a bias in more popular genres that could trump the results we have observed.
+
+# TV Shows & Movies
+
+## Row
+
+### Research Question
+
+**Question:** Do audiences rate mature TV shows differently than mature movies?
+
+**Context**: Mature TV shows, and mature movies are two completely different mediums of media. A tv show usually has multiple episodes and seasons, meaning the media can be viewed over an extended period of time. Movies on the other hand, often are expected to be watched within a concentrated period of time. Therefore, this difference between the two has a possibility to effect audiences’ engagement.
+
+### Data Preparation
+
+To prepare the data for this visualization, we started by filtering the data-set to only include titles with the ratings of "PG, R, TV-PG, TV-MA". We selected these four ratings because they correlated the most to our big picture question and were optimal candidates for comparison. We wanted to compare the ratings across TV Shows and Movies instead of grouping both together in an effort to find trends in the data.
+
+We would like to note that TV-PG counts as the same rating as PG for Movies and TV-MA is the same as R for Movies. After filtering these values, we constructed a box-plot for the data-set. The reason for using a box-plot was so that we could show the score averages, maximums, and minimums side by side so that they are easier to compare.
+
+## Row {width="50%"}
+
+### Visualization
+
+```{r}
+imdb_rating <- raw_titles_df |>
+  filter(
+    age_certification %in% c("PG", "R", "TV-PG", "TV-MA")
+  )
+
+graph_3 <- ggplot(imdb_rating, 
+             aes(
+               x = age_certification,
+               y = imdb_score,
+               fill = type
+             )
+      ) + geom_boxplot(
+        outlier.shape = NA
+      ) + labs(
+        title = "IMDb Scores by Maturity Rating Comparing Movies to TV Shows",
+        x = "Rating (TV-PG for Shows is the PG equivalent for Movies, and same for R and TV-MA)",
+        y = "IMDb Score",
+        fill = "Content Type"
+      )
+
+ggplotly(graph_3, tooltip = c("text", "fill"))
+```
+
+### Results and Interpretation
+
+**Results and Interpretation:** Based off this box plot, we can see that TV shows on average, receive a higher median score (with the highest being mature TV having a median of 7.5/10), compared to R movies (having around a 6.5.) So, TV shows lead in audience ratings, as well as more mature ones. The results of this data may be underestimating the rest of the rating categories that were not included in the sample. However, our emphasis was to compare between Mature titles and Family Friendly titles. In future tests we would like to explore the ways in which streaming services attract different age groups to their sites and why it would be a likely explanation for the results of the data. For example, a streaming service such as Disney+ may attract a younger audience and could have a completely opposite conclusion than the one we have come to.
+
+## Row
+
+### Key Takeaway
+
+**Key Takeaway**: While TV shows tend to rate higher than movies, for both, mature and R rated medias have higher audience ratings than PG ones. This suggests that despite the difference in mediums and audience retention, mature medias are more favorable to audiences; therefore, receiving higher overall median scores. These findings support our earlier findings that mature media on Netflix has received more audience retention and ratings when compared to family-friendly titles. However, it is important to note that these findings by themselves cannot completely explain why the case may be. There are many factors that can affect why an audience may gravitate towards a higher maturity on Netflix. For example, age ranges of users, higher amounts of mature titles, or social media trends for mature titles.
+
+# Group Information
+
+## Row
+
+### Nikola Plavsic - Group Member 1
+
+Nikola Plavsic (ndp60\@uw.edu) is currently majoring in Informatics and minoring in Chinese. Being newly admitted into the iSchool, he is interested in research opportunities related to Data Science and applications in UI/UX design settings. For internship openings please email him at nikolap2019\@gmail.com, or text at 425-324-8277. He would really love to chat regarding these disciplines, thanks.
+
+### Ivan Torres - Group Member 2 - Itor97\@uw.edu
+
+Ivan Torres is pursuing an education in Informatics with a concentration in Business Informatics. Ivan's interest in this topic is to see if Netflix users are more drawn to mature rated Movies and TV Shows.
+
+### Scarlett Nguyen - Group Member 3
+
+Scarlett Nyguyen (scxrlett\@uw.edu) is currently majoring in Informatics. As an informatics admit, she is interested in product management and UX/UI. She also enjoys painting, and works part time as an illustrator for the School's newspaper The Daily UW. Her love for watching TikTok edits is what led her to choose this project topic.
